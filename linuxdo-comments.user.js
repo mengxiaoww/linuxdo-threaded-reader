@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Linux DO 楼中楼阅读
 // @namespace    local.linuxdo.threaded-reading
-// @version      6.1.4.1
+// @version      6.1.4.2
 // @icon         data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAABj1BMVEVHcEz/ogDv9P/////s///w8PDt/f/w8PD////s///w8PDw8PDw8PD/pAD////////s//8AAAD///8AAAAAAAD////p///r///v9v/v9f/v8/vw8O/v7+/v8/z03qvt/f/v9v/////7+/v/pQD///+zs7P+/v0UFBYLCw35+fn///8AAAD/////////////rgDt/v//qwDt/f/r////pgDs///v8/vv9v//pQD+/v79/f35+fn6+vrw8PAcHB7/sAP////w7+zs7OwdHR/v9v//sATz4br/qgDAwMAHBwn/rgD/sgoVFRft+/8iIiQeHiB0dHX/sgkhISP6+vr/sAXv8/sjIyX/sQX/sAL126H5y2UTExWqqqoXFxn/rQD7+/vw8O/7wkT5y2bv7+/x693/qAD126L/pwDw7urw8vfz4rwfHyEWFhj39/e/v8AJCQvv8/zq6urf398AAALCwsIAAACrq6uLi4wVFRj/sQZISEmzs7N2dnf30n//sQj5y2f03qz8vTQjIyRVVVdWVlc7UZSyAAAAPXRSTlMA9xIFBsDm/AYFn1H5+JABkPfm+fgQBgcBARz7+6b5EP4Hpvn++RL+/PxR+8Cmn/4Q/J9R+ab8wPsSEhwc+9z1RgAAAcJJREFUOMuF0WdXwjAUBuALCiLIHm5xgwqKewarOCl7qSji3uAW3KD+cG8LOI6tfT7knOS9yU1aAJZahkN3r60rHO6y9XbjRKaGH8oAjPbw49ND1uPJPjw9hu1GdrEEt6uSGX+P3nqWSJxZ9T3+TFLFLhe0wLhuY11vCflOXejUF7Lo1zd0nRgU909RAa3H53J+cfk82gA1WTijDDqpd0PI7/zFHzJ8UBPMPfCyuoAh5vzjzRDQMbEMVHfamItDTHunYpoYL2+vz5c5nF/fXuJrofWq4ya9xCF903HVigW7qXaKR3tqF0BBGmZ5NRAFyEkV4VVF5CAhFfwFFUQC/8RsCRABwgWCLQQvKfhMBamf4VWPHwq2jpvneDQfb+G/aNxrOlngdNK014gF5qPD/UVO+4dHZgATaA5E9DwHWnSgwbgGQLqjpKf/oJU7UmDiShB7t5XBldWf6epKULntFWOIyqHOGxe56ch3HqHdori3DiNWNYila5ttfS/Be6b3ffClr21zTSrGoAgLNRfPkbGhfjfqHxqLPF9ooLSfga0cw9Hca54pyL/mosMOKPQvqTXhMDgwOhKNjowODOLEVFtIPgHpQNRAEcfpZgAAAABJRU5ErkJggg==
 // @downloadURL  https://github.com/mengxiaoww/linuxdo-threaded-reader/raw/refs/heads/main/linuxdo-comments.user.js
 // @updateURL    https://github.com/mengxiaoww/linuxdo-threaded-reader/raw/refs/heads/main/linuxdo-comments.user.js
@@ -80,6 +80,8 @@
     .ldt-owned .avatar { border-radius: 50%; }
     .ldt-owned .topic-avatar { position: relative !important; inset: auto !important; }
     .ldt-owned .topic-avatar .post-avatar { position: relative !important; inset: auto !important; transform: none !important; margin: 0 !important; }
+    .ldt-owned .small-action .topic-avatar { width: 48px; align-self: stretch; }
+    .ldt-owned .small-action .small-action-desc { flex: 1; width: auto; min-width: 0; max-width: 100%; }
     .ldt-owned [data-post-number="1"] .topic-avatar { width: 48px; }
     .ldt-owned [data-post-number="1"] .topic-avatar .avatar { width: 48px; height: 48px; }
     #ld-drawer-root [data-ldt-sidepeek] .ld-inline-thread > :is(.ld-inline-status, .ld-inline-more) { position: relative; z-index: 2; margin: 8px 0 8px 38px; font-size: 12px; line-height: 1.5; }
@@ -252,6 +254,7 @@
       .ldt-reader-window { padding-inline: 6px; }
       .ldt-native-post > .ldt-native-content > .topic-post > .boxed > .row { grid-template-columns: 36px minmax(0, 1fr); gap: 10px; }
       .ldt-native-post > .ldt-native-content > .topic-post > .boxed > .row > .topic-avatar .avatar { width: 36px; height: 36px; }
+      .ldt-owned .small-action .topic-avatar { width: 36px; }
       .ldt-native-post[data-ldt-depth]:not([data-ldt-depth="0"]) > .ldt-native-content > .topic-post > .boxed > .row { grid-template-columns: 28px minmax(0, 1fr); }
       .ldt-owned > [data-ldt-depth]:not([data-ldt-depth="0"]) .topic-meta-data { margin-inline-start: 0; }
       .ldt-owned > [data-ldt-root] .post-menu-area { margin-inline-start: 0; }
@@ -1086,8 +1089,9 @@
     const owner = getOwner(store);
     const template = getComponentTemplate(load('discourse/components/render-glimmer-container').default);
     const Post = load('discourse/components/post').default;
-    if (!owner || !template || !controller?.model || !Post) throw new Error('原站帖子组件不可用');
-    return { controller, store, owner, Component, template, Post, setOwner, run, curry: load('ember-curry-component').default };
+    const PostSmallAction = load('discourse/components/post/small-action').default;
+    if (!owner || !template || !controller?.model || !Post || !PostSmallAction) throw new Error('原站帖子组件不可用');
+    return { controller, store, owner, Component, template, Post, PostSmallAction, setOwner, run, curry: load('ember-curry-component').default };
   }
 
   function syncComposer(s) {
@@ -1140,6 +1144,8 @@
     const r = s.renderer;
     const post = typeof raw.set === 'function' ? raw : r.store.createRecord('post', { ...raw });
     if (post.topic !== r.controller.model) post.set('topic', r.controller.model);
+    // 与原生 post-stream 一致，系统事件使用紧凑提示组件，保留图标、说明和管理操作。
+    const PostComponent = post.isSmallAction ? r.PostSmallAction : r.Post;
     const args = { post, elementId: `ldt-post-${raw.post_number}`, streamElement: s.stream, canCreatePost: r.controller.model.details?.can_create_post, showReadIndicator: false };
     for (const name of ['replyToPost', 'editPost', 'deletePost', 'recoverPost', 'expandHidden', 'changeNotice', 'changePostOwner', 'grantBadge', 'lockPost', 'unlockPost', 'rebakePost', 'permanentlyDeletePost', 'togglePostType', 'toggleWiki', 'unhidePost', 'togglePostSelection', 'selectBelow', 'selectReplies', 'cancelFilter']) {
       args[name] = (...extra) => r.controller.send(name, post, ...extra);
@@ -1148,7 +1154,7 @@
     for (const name of ['showHistory', 'showRawEmail', 'showLogin', 'showPagePublish']) args[name] = (...extra) => r.controller.send(name, post, ...extra);
     args.updateTopicPageQueryParams = () => r.controller.send('updateTopicPageQueryParams');
     const target = element('div', 'ldt-native-content'); node.append(target);
-    const properties = { renderGlimmer: { _registrations: [{ element: target, component: r.curry(r.Post, args, r.owner) }] } };
+    const properties = { renderGlimmer: { _registrations: [{ element: target, component: r.curry(PostComponent, args, r.owner) }] } };
     r.setOwner(properties, r.owner);
     const wrapper = r.Component.extend({ layout: r.template }).create(properties);
     s.stream.append(node);
